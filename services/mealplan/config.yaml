@@ -1,0 +1,23 @@
+database:
+  host: "postgres-mealplan"
+  port: 5432
+  username: "admin"
+  password: "admin"
+  name: "mealplans"
+  ssl_mode: "disable"
+
+redis:
+  host: "redis"
+  port: 6379
+
+kafka:
+  host: "kafka"
+  port: 9094
+  meal_cooked_topic: "meal.cooked"
+
+recipe_service:
+  address: "recipe-service:50051"
+
+server:
+  grpc_port: 50052
+  http_port: 8081

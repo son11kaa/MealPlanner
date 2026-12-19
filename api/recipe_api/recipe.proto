@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package recipe.service.v1;
+
+option go_package = "github.com/mealplanner/services/recipe/internal/pb/recipe_api";
+
+import "google/api/annotations.proto";
+
+service RecipeService {
+  rpc Health(HealthRequest) returns (HealthResponse) {
+    option (google.api.http) = { get: "/health" };
+  }
+
+  rpc ListRecipes(ListRecipesRequest) returns (ListRecipesResponse) {
+    option (google.api.http) = { get: "/recipes" };
+  }
+
+  rpc CreateRecipe(CreateRecipeRequest) returns (Recipe) {
+    option (google.api.http) = {
+      post: "/recipes"
+      body: "*"
+    };
+  }
+
+  rpc GetRecipe(GetRecipeRequest) returns (Recipe) {
+    option (google.api.http) = { get: "/recipes/{id}" };
+  }
+
+  rpc DeleteRecipe(DeleteRecipeRequest) returns (DeleteRecipeResponse) {
+    option (google.api.http) = { delete: "/recipes/{id}" };
+  }
+
+  rpc GetRecipeForPlan(GetRecipeForPlanRequest) returns (RecipeForPlan) {
+    option (google.api.http) = { get: "/recipes/{id}/for-plan" };
+  }
+
+  // Internal RPC for mealplan service (no HTTP annotation needed, but allowed)
+  rpc GetRecipeByID(GetRecipeByIDRequest) returns (Recipe) {}
+}
+
+message HealthRequest {}
+message HealthResponse {
+  string status = 1;
+}
+
+message Ingredient {
+  string id = 1;
+  string name = 2;
+  double quantity = 3;
+  string unit = 4;
+}
+
+message Recipe {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int32 cooking_time = 4;
+  int32 servings = 5;
+  int32 weight_per_serving_g = 6;
+  repeated Ingredient ingredients = 7;
+  double protein_per_100g = 8;
+  double fat_per_100g = 9;
+  double carbs_per_100g = 10;
+  double calories_per_100g = 11;
+  int32 cooked_count = 12;
+}
+
+message ListRecipesRequest {}
+message ListRecipesResponse {
+  repeated Recipe recipes = 1;
+}
+
+message IngredientInput {
+  string name = 1;
+  double quantity = 2;
+  string unit = 3;
+}
+
+message CreateRecipeRequest {
+  string name = 1;
+  string description = 2;
+  int32 cooking_time = 3;
+  int32 servings = 4;
+  int32 weight_per_serving_g = 5;
+  double protein_per_100g = 6;
+  double fat_per_100g = 7;
+  double carbs_per_100g = 8;
+  repeated IngredientInput ingredients = 9;
+}
+
+message GetRecipeRequest {
+  string id = 1;
+}
+
+message DeleteRecipeRequest {
+  string id = 1;
+}
+message DeleteRecipeResponse {}
+
+message GetRecipeForPlanRequest {
+  string id = 1;
+  int32 servings = 2;
+}
+
+message RecipeForPlan {
+  string id = 1;
+  string name = 2;
+  int32 servings = 3;
+  double protein = 4;
+  double fat = 5;
+  double carbs = 6;
+  double calories = 7;
+  int32 weight_g = 8;
+}
+
+message GetRecipeByIDRequest {
+  string id = 1;
+}

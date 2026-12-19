@@ -1,0 +1,20 @@
+database:
+  host: "postgres-recipe"
+  port: 5432
+  username: "admin"
+  password: "admin"
+  name: "recipes"
+  ssl_mode: "disable"
+
+redis:
+  host: "redis"
+  port: 6379
+
+kafka:
+  host: "kafka"
+  port: 9094
+  meal_cooked_topic: "meal.cooked"
+
+server:
+  grpc_port: 50051
+  http_port: 8080

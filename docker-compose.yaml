@@ -1,0 +1,150 @@
+version: '3.8'
+
+services:
+  postgres-recipe:
+    image: postgres:15-alpine
+    container_name: postgres-recipe
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: recipes
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_recipe_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - mealplanner-net
+
+  postgres-mealplan:
+    image: postgres:15-alpine
+    container_name: postgres-mealplan
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: mealplans
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_mealplan_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - mealplanner-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - mealplanner-net
+
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    environment:
+      - CLUSTER_ID=5L6g3nShT-eMCtK--X86sw
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT_HOST://:9092,PLAINTEXT_DOCKER://:9094,CONTROLLER://:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT_HOST://localhost:9092,PLAINTEXT_DOCKER://kafka:9094
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,PLAINTEXT_DOCKER:PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT_DOCKER
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=true
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    networks:
+      - mealplanner-net
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8088:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9094
+    depends_on:
+      - kafka
+    networks:
+      - mealplanner-net
+      
+  recipe-service:
+    build:
+      context: .
+      dockerfile: services/recipe/Dockerfile
+    container_name: recipe-service
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    environment:
+      - configPath=/app/config.yaml
+      - swaggerPath=/app/swagger.json
+    depends_on:
+      postgres-recipe:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    networks:
+      - mealplanner-net
+    restart: unless-stopped
+
+  mealplan-service:
+    build:
+      context: .
+      dockerfile: services/mealplan/Dockerfile
+    container_name: mealplan-service
+    ports:
+      - "8081:8081"
+      - "50052:50052"
+    environment:
+      - configPath=/app/config.yaml
+      - swaggerPath=/app/swagger.json
+    depends_on:
+      postgres-mealplan:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      recipe-service:
+        condition: service_started
+    networks:
+      - mealplanner-net
+    restart: unless-stopped
+
+volumes:
+  postgres_recipe_data:
+  postgres_mealplan_data:
+  redis_data:
+
+networks:
+  mealplanner-net:
+    driver: bridge

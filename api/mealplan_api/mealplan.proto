@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package mealplan.service.v1;
+
+option go_package = "github.com/mealplanner/services/mealplan/internal/pb/mealplan_api";
+
+import "google/api/annotations.proto";
+
+service MealPlanService {
+  rpc Health(HealthRequest) returns (HealthResponse) {
+    option (google.api.http) = { get: "/health" };
+  }
+
+  rpc GetNutritionDay(GetNutritionDayRequest) returns (NutritionDay) {
+    option (google.api.http) = { get: "/nutrition/day" };
+  }
+
+  rpc ListMealPlans(ListMealPlansRequest) returns (ListMealPlansResponse) {
+    option (google.api.http) = { get: "/meal-plans" };
+  }
+
+  rpc CreateMealPlan(CreateMealPlanRequest) returns (MealPlan) {
+    option (google.api.http) = {
+      post: "/meal-plans"
+      body: "*"
+    };
+  }
+
+  rpc GetMealPlan(GetMealPlanRequest) returns (MealPlan) {
+    option (google.api.http) = { get: "/meal-plans/{id}" };
+  }
+
+  rpc AddSlot(AddSlotRequest) returns (Slot) {
+    option (google.api.http) = {
+      post: "/meal-plans/{id}/slots"
+      body: "*"
+    };
+  }
+
+  rpc MarkSlotCooked(MarkSlotCookedRequest) returns (Slot) {
+    option (google.api.http) = {
+      post: "/meal-plans/slots/{id}/cooked"
+    };
+  }
+}
+
+message HealthRequest {}
+message HealthResponse {
+  string status = 1;
+}
+
+message MealSlot {
+  string slot_id = 1;
+  string meal_type = 2;
+  string recipe_id = 3;
+  int32 servings = 4;
+  double protein = 5;
+  double fat = 6;
+  double carbs = 7;
+  double calories = 8;
+}
+
+message NutritionDay {
+  string date = 1;
+  repeated MealSlot meals = 2;
+  double total_calories = 3;
+  double total_protein = 4;
+  double total_fat = 5;
+  double total_carbs = 6;
+}
+
+message GetNutritionDayRequest {
+  string date = 1;
+}
+
+message Slot {
+  string id = 1;
+  string plan_id = 2;
+  string recipe_id = 3;
+  string meal_date = 4;
+  string meal_type = 5;
+  int32 servings = 6;
+  bool is_cooked = 7;
+  string cooked_at = 8;
+}
+
+message MealPlan {
+  string id = 1;
+  string name = 2;
+  string start_date = 3;
+  string end_date = 4;
+  string created_at = 5;
+  repeated Slot slots = 6;
+}
+
+message ListMealPlansRequest {}
+message ListMealPlansResponse {
+  repeated MealPlan plans = 1;
+}
+
+message CreateMealPlanRequest {
+  string name = 1;
+  string start_date = 2;
+  string end_date = 3;
+}
+
+message GetMealPlanRequest {
+  string id = 1;
+}
+
+message AddSlotRequest {
+  string id = 1;
+  string recipe_id = 2;
+  string meal_date = 3;
+  string meal_type = 4;
+  int32 servings = 5;
+}
+
+message MarkSlotCookedRequest {
+  string id = 1;
+}

@@ -1,0 +1,405 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "recipe_api/recipe.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "RecipeService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "RecipeService_Health",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1HealthResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "RecipeService"
+        ]
+      }
+    },
+    "/recipes": {
+      "get": {
+        "operationId": "RecipeService_ListRecipes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListRecipesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "RecipeService"
+        ]
+      },
+      "post": {
+        "operationId": "RecipeService_CreateRecipe",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Recipe"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateRecipeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RecipeService"
+        ]
+      }
+    },
+    "/recipes/{id}": {
+      "get": {
+        "operationId": "RecipeService_GetRecipe",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1Recipe"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RecipeService"
+        ]
+      },
+      "delete": {
+        "operationId": "RecipeService_DeleteRecipe",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteRecipeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RecipeService"
+        ]
+      }
+    },
+    "/recipes/{id}/for-plan": {
+      "get": {
+        "operationId": "RecipeService_GetRecipeForPlan",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RecipeForPlan"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "servings",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "RecipeService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1CreateRecipeRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "cookingTime": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "servings": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "weightPerServingG": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "proteinPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "fatPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "carbsPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1IngredientInput"
+          }
+        }
+      }
+    },
+    "v1DeleteRecipeResponse": {
+      "type": "object"
+    },
+    "v1HealthResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "v1Ingredient": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "v1IngredientInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "v1ListRecipesResponse": {
+      "type": "object",
+      "properties": {
+        "recipes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Recipe"
+          }
+        }
+      }
+    },
+    "v1Recipe": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "cookingTime": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "servings": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "weightPerServingG": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Ingredient"
+          }
+        },
+        "proteinPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "fatPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "carbsPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "caloriesPer100g": {
+          "type": "number",
+          "format": "double"
+        },
+        "cookedCount": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v1RecipeForPlan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "servings": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "protein": {
+          "type": "number",
+          "format": "double"
+        },
+        "fat": {
+          "type": "number",
+          "format": "double"
+        },
+        "carbs": {
+          "type": "number",
+          "format": "double"
+        },
+        "calories": {
+          "type": "number",
+          "format": "double"
+        },
+        "weightG": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    }
+  }
+}
